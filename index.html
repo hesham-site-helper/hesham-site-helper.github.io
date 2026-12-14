@@ -137,7 +137,7 @@ h1{color:var(--txt)}
 @media(max-width:560px){.cvmodal{padding:0}.cvbox{width:100%;height:100%;border-radius:0;border:0}.cvbar{padding:10px 12px}}
 .hero a[href="#/"]{box-shadow:0 8px 24px #4d86ff66,inset 0 1px 0 #ffffff66;text-shadow:0 0 10px #ffffff88}
 </style>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- build 20261214-154212 --><style id="mo-css">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- build 20261214-202737 --><style id="mo-css">
 /* ===== scroll / reveal motion layer v2 (added by Instinct) ===== */
 :root{--mo-ease:cubic-bezier(.16,1,.3,1)}
 html.mo-on{scroll-behavior:auto}
@@ -301,7 +301,7 @@ footer .wrap{transition:opacity .6s ease}
 <p class="lead2">Medical content that patients understand and doctors are proud of.</p>
 <p class="lead">Dental student and video editor with 2 years of experience. Helping Doctors Create Better Content for Social Media, Personal Branding &amp; Attracting More Patients.</p>
 <div class="chips"><span>2 years editing</span><span>IDEX 2026 team</span><span>Sinai University</span></div>
-<a class="btn" href="#/" onclick="setTimeout(()=>document.getElementById('work').scrollIntoView(),50)">Watch my work</a><a class="btn gold" href="https://hesham-khalaf-lite.surge.sh/Hesham_Khalaf_CV.pdf" onclick="return openCV(event)">CV</a>
+<a class="btn" href="#/" onclick="setTimeout(()=>document.getElementById('work').scrollIntoView(),50)">Watch my work</a><a class="btn gold" href="#" onclick="return openCV(event)">CV</a>
 </div></div></header>
 <section id="intro"><div class="wrap"><h2>Showreel</h2><p class="sub">A quick look at my work in 40 seconds.</p>
 <div class="introvid"><video src="https://hesham-khalaf-lite.surge.sh/showreel.mp4" poster="https://hesham-khalaf-lite.surge.sh/showreel.jpg" controls playsinline preload="metadata" width="1920" height="1080"></video></div></div></section>
@@ -322,20 +322,51 @@ footer .wrap{transition:opacity .6s ease}
 <div class="fab"><a class="ig2" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a><a class="wa" href="https://wa.me/201550702060" target="_blank" rel="noopener">WhatsApp</a></div>
 <div class="cvmodal" id="cvmodal" aria-hidden="true">
 <div class="cvbox" role="dialog" aria-modal="true" aria-label="Hesham Khalaf CV">
-<div class="cvbar"><b>Hesham Khalaf &mdash; CV</b><div class="cvacts"><a href="https://hesham-khalaf-lite.surge.sh/Hesham_Khalaf_CV.pdf" download>Download PDF</a><button type="button" class="cvx" aria-label="Close" onclick="closeCV()">&#10005;</button></div></div>
+<div class="cvbar"><b>Hesham Khalaf &mdash; CV</b><div class="cvacts"><a href="#" download="Hesham_Khalaf_CV.pdf">Download PDF</a><button type="button" class="cvx" aria-label="Close" onclick="closeCV()">&#10005;</button></div></div>
 <div class="cvbody" id="cvbody"></div>
 </div></div>
 <script>
-(function(){var m=document.getElementById("cvmodal"),b=document.getElementById("cvbody"),loaded=false;
-function page(n){var im=new Image();im.className="cvpage";im.alt="Hesham Khalaf CV"+(n>1?" page "+n:"");
-im.onload=function(){b.appendChild(im);page(n+1)};
-im.onerror=function(){if(n===1){var fr=document.createElement("iframe");fr.id="cvframe";fr.title="Hesham Khalaf CV";fr.src="https://hesham-khalaf-lite.surge.sh/Hesham_Khalaf_CV.pdf";b.appendChild(fr)}};
-im.src="https://hesham-khalaf-lite.surge.sh/cv/page-"+n+".jpg"}
-window.openCV=function(ev){if(ev)ev.preventDefault();if(!loaded){page(1);loaded=true}m.classList.add("on");m.setAttribute("aria-hidden","false");document.documentElement.style.overflow="hidden";return false};
+(function(){
+var m=document.getElementById("cvmodal"),b=document.getElementById("cvbody"),PARTS=6,url=null,pending=null,fr=null;
+function load(){
+  if(url) return Promise.resolve(url);
+  if(pending) return pending;
+  pending=(async function(){
+    var parts=[];
+    for(var i=1;i<=PARTS;i++){ var r=await fetch("cv/cv/p"+i+".txt"); if(!r.ok) throw new Error("cv part "+i); parts.push(await r.text()); }
+    var s=parts.join("").replace(/\s+/g,"");
+    var bin=atob(s),n=bin.length,u=new Uint8Array(n);
+    for(var j=0;j<n;j++)u[j]=bin.charCodeAt(j);
+    url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
+    var dl=document.querySelector(".cvacts a");
+    if(dl){ dl.href=url; dl.setAttribute("download","Hesham_Khalaf_CV.pdf"); }
+    return url;
+  })();
+  return pending;
+}
+function mount(){
+  if(fr) return fr;
+  b.innerHTML="";
+  fr=document.createElement("iframe");
+  fr.id="cvframe"; fr.title="Hesham Khalaf CV";
+  fr.style.cssText="width:100%;height:100%;border:0;display:block";
+  b.appendChild(fr);
+  load().then(function(u){ fr.src=u; }).catch(function(){});
+  return fr;
+}
+window.openCV=function(ev){
+  if(ev)ev.preventDefault();
+  mount();
+  m.classList.add("on"); m.setAttribute("aria-hidden","false");
+  document.documentElement.style.overflow="hidden";
+  return false;
+};
 window.closeCV=function(){m.classList.remove("on");m.setAttribute("aria-hidden","true");document.documentElement.style.overflow=""};
 m.addEventListener("click",function(e){if(e.target===m)closeCV()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("on"))closeCV()});})();
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("on"))closeCV()});
+})();
 </script>
+
 <script>
 const D=[{"key": "dental-motion-graphics", "name": "Dental Motion Graphics", "sub": "Animated explainers for dental procedures", "groups": [{"name": null, "vids": [{"t": "Final Case Dr Mohamed", "id": "056a283095c2"}, {"t": "DR. Medhat", "id": "f27b67aa29b2"}, {"t": "Final Morph", "id": "6703606e3932"}, {"t": "Dr. Mohamed Arafaat", "id": "0632ece7d398"}, {"t": "Final Composit Case", "id": "0507e21d7140"}, {"t": "Modern Dental Clinic -2", "id": "be71407984a3"}, {"t": "Modern Dental Clinic -3", "id": "6cf276281c34"}, {"t": "Modern Dental Clinic", "id": "cdf9d8c1189f"}, {"t": "ccc. Final", "id": "4536ab0282d2"}, {"t": "Dr. Amany 3", "id": "4b364c8474a5"}, {"t": "Dr. Amany Final", "id": "d8df0b65d269"}, {"t": "Dr. Medhat Implant Video", "id": "f013da7a08e7"}]}]}, {"key": "medical-videos", "name": "Medical Videos", "sub": "Reels and educational videos made for doctors", "doctors": [{"name": "Dr. Ahmed Halim", "groups": [{"name": null, "vids": [{"t": "الدكتور احمد حليم ايوب", "id": "880cf7fdaa3e"}]}]}, {"name": "Dr. Amira Medhat", "groups": [{"name": null, "vids": [{"t": "الحاجة الساقعة", "id": "29ada6160067"}, {"t": "الخراج", "id": "1781d3a751b9"}, {"t": "السن الدائم فاينل", "id": "59427778adba"}, {"t": "الطربوش فاينل", "id": "45188229df05"}, {"t": "الفرشاة والمعجون", "id": "0cf740aecaf7"}, {"t": "فرشاة الاسنان", "id": "f96f871790e3"}, {"t": "نزيف اللثة", "id": "99e02f3d5e9c"}]}]}, {"name": "Dr. Yaseer Badran", "groups": [{"name": "Part 1", "vids": [{"t": "التدخين", "id": "9bff795477a9"}, {"t": "الحبة الي هتشريها", "id": "8944fc26c37d"}]}, {"name": "Part 2", "vids": [{"t": "القلق", "id": "2efe1108cb7b"}, {"t": "مريض السكر", "id": "3cd78101b994"}]}, {"name": "Part 3", "vids": [{"t": "اكتر حاجة بتزود الضعف الجنسي", "id": "7467d3dc1adb"}, {"t": "الحبة الشهيرة", "id": "9365a8f9c051"}]}, {"name": "Part 4", "vids": [{"t": "الدعامة الحل الامثل", "id": "5e4e580ee8f0", "h": 1}, {"t": "المنشطات", "id": "21d5d7719462", "h": 1}]}, {"name": "Part 5", "vids": [{"t": "الجراحة الناجحة 22 mp4", "id": "6fc8bb1bd947", "h": 1}, {"t": "عملية في ساعة", "id": "a27d2481f504", "h": 1}]}, {"name": "Part 6", "vids": [{"t": "الدعامة الهيدروليكية بتسبب انتصاب صباحي", "id": "1e6d791a1f6b", "h": 1}, {"t": "ازاي الدعامة الهيدروليكية بتشتغل", "id": "59743627b7d6"}]}]}, {"name": "Dr. Mahmoud Abo Elnaser", "groups": [{"name": "Part 1", "vids": [{"t": "أصعب قرار جراحي الختان", "id": "061e02482b14"}, {"t": "التعريف", "id": "e590bd5d7479"}]}, {"name": "Part 2", "vids": [{"t": "اتساع الكلي والحالب", "id": "37362a42d462"}, {"t": "اسباب اتساع الكلي", "id": "52302c034727"}]}, {"name": "Part 3", "vids": [{"t": "أخطر مشكلة الصمام الخلفي لمجري البول", "id": "97b645198852"}, {"t": "التبول الليلي", "id": "802b9674cb0c"}]}, {"name": "Part 4", "vids": [{"t": "إعوجاج العضو الذكري", "id": "120408382157"}, {"t": "العضو الذكري المدفون", "id": "213a84e687a3"}]}, {"name": "Part 5", "vids": [{"t": "ازاي الام تعرف ان ابنها عنده مشكلة", "id": "e6afd21b3ead"}, {"t": "اغرب حالة جات العيادة", "id": "e87f72bce333"}]}]}, {"name": "Dr. Mohamed El Toukhy", "groups": [{"name": "Case Discussion", "vids": [{"t": "Ahmed", "id": "eb8e172a1d4e"}, {"t": "Boshra", "id": "a54ff0526ee5"}, {"t": "Mariam", "id": "bf394ce0bf24"}, {"t": "ZAHRA", "id": "217e82e77509"}]}, {"name": "New videos", "vids": [{"t": "Final Clinic Dr. El Toukhy", "id": "7293ae60c01b"}, {"t": "Final Dr El Toukhy", "id": "57c74f70cefc"}]}]}]}, {"key": "idex-2026", "name": "IDEX 2026", "sub": "Conference coverage as part of the IDEX 2026 team", "groups": [{"name": null, "vids": [{"t": "Abo elfadl booth", "id": "5dc405b41217"}, {"t": "ABO ELFADL LECTURE", "id": "5c1c96526d23"}, {"t": "dr ahmed workshop", "id": "8475d972be32"}, {"t": "dr hesham", "id": "2b9f53463398"}, {"t": "Dr maged zohdy reveiew", "id": "4ba167b963cd"}, {"t": "Dr mostaf nabil", "id": "6de97b66f7b7"}, {"t": "dr shams", "id": "78b76b9b160d"}, {"t": "Dr soilman booth", "id": "3123264f11d3"}, {"t": "Dr soilman review newmp4", "id": "05681f4ea94a"}, {"t": "DR ZOHDY LECTURE", "id": "7802ade22064"}, {"t": "Dr.omar tarek", "id": "548d286266d5"}, {"t": "karim hamdy workshop", "id": "2ead1a810303"}, {"t": "mostafa nabil 2", "id": "2fe1c860fdab"}, {"t": "د شمس", "id": "8d7ad1a8a4d1"}]}]}, {"key": "bue-promo", "name": "BUE Promo", "sub": "Promo video for the British University in Egypt", "groups": [{"name": null, "vids": [{"t": "BUE PROMO", "id": "5c32a2f03ec4", "h": 1}]}]}];
 const app=document.getElementById("app");
