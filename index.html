@@ -137,7 +137,7 @@ h1{color:var(--txt)}
 @media(max-width:560px){.cvmodal{padding:0}.cvbox{width:100%;height:100%;border-radius:0;border:0}.cvbar{padding:10px 12px}}
 .hero a[href="#/"]{box-shadow:0 8px 24px #4d86ff66,inset 0 1px 0 #ffffff66;text-shadow:0 0 10px #ffffff88}
 </style>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- build 20261214-202737 --><style id="mo-css">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- build 20261214-203039 --><style id="mo-css">
 /* ===== scroll / reveal motion layer v2 (added by Instinct) ===== */
 :root{--mo-ease:cubic-bezier(.16,1,.3,1)}
 html.mo-on{scroll-behavior:auto}
@@ -327,32 +327,47 @@ footer .wrap{transition:opacity .6s ease}
 </div></div>
 <script>
 (function(){
-var m=document.getElementById("cvmodal"),b=document.getElementById("cvbody"),PARTS=6,url=null,pending=null,fr=null;
-function load(){
-  if(url) return Promise.resolve(url);
-  if(pending) return pending;
-  pending=(async function(){
+var m=document.getElementById("cvmodal"),b=document.getElementById("cvbody");
+var IPARTS=2,PPARTS=6,imgUrl=null,pdfUrl=null,imgPend=null,pdfPend=null,imgEl=null;
+function b64(paths){
+  return (async function(){
     var parts=[];
-    for(var i=1;i<=PARTS;i++){ var r=await fetch("cv/cv/p"+i+".txt"); if(!r.ok) throw new Error("cv part "+i); parts.push(await r.text()); }
+    for(var i=0;i<paths.length;i++){ var r=await fetch(paths[i]); if(!r.ok) throw new Error(paths[i]); parts.push(await r.text()); }
     var s=parts.join("").replace(/\s+/g,"");
     var bin=atob(s),n=bin.length,u=new Uint8Array(n);
     for(var j=0;j<n;j++)u[j]=bin.charCodeAt(j);
-    url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
-    var dl=document.querySelector(".cvacts a");
-    if(dl){ dl.href=url; dl.setAttribute("download","Hesham_Khalaf_CV.pdf"); }
-    return url;
+    return u;
   })();
-  return pending;
+}
+function ipaths(){ var a=[]; for(var i=1;i<=IPARTS;i++)a.push("cv/cv/cv/cv/i"+i+".txt"); return a; }
+function ppaths(){ var a=[]; for(var i=1;i<=PPARTS;i++)a.push("cv/cv/p"+i+".txt"); return a; }
+function loadImg(){
+  if(imgUrl) return Promise.resolve(imgUrl);
+  if(imgPend) return imgPend;
+  imgPend=b64(ipaths()).then(function(u){ imgUrl=URL.createObjectURL(new Blob([u],{type:"image/jpeg"})); return imgUrl; });
+  return imgPend;
+}
+function loadPdf(){
+  if(pdfUrl) return Promise.resolve(pdfUrl);
+  if(pdfPend) return pdfPend;
+  pdfPend=b64(ppaths()).then(function(u){
+    pdfUrl=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
+    var dl=document.querySelector(".cvacts a");
+    if(dl){ dl.href=pdfUrl; dl.setAttribute("download","Hesham_Khalaf_CV.pdf"); }
+    return pdfUrl;
+  });
+  return pdfPend;
 }
 function mount(){
-  if(fr) return fr;
+  if(imgEl) return imgEl;
   b.innerHTML="";
-  fr=document.createElement("iframe");
-  fr.id="cvframe"; fr.title="Hesham Khalaf CV";
-  fr.style.cssText="width:100%;height:100%;border:0;display:block";
-  b.appendChild(fr);
-  load().then(function(u){ fr.src=u; }).catch(function(){});
-  return fr;
+  imgEl=document.createElement("img");
+  imgEl.className="cvpage"; imgEl.alt="Hesham Khalaf CV";
+  imgEl.style.cssText="width:100%;height:auto;display:block";
+  b.appendChild(imgEl);
+  loadImg().then(function(u){ imgEl.src=u; }).catch(function(){});
+  loadPdf().catch(function(){});
+  return imgEl;
 }
 window.openCV=function(ev){
   if(ev)ev.preventDefault();
