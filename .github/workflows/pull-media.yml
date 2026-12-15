@@ -1,0 +1,57 @@
+name: pull-media
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pull-media.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch media from the old host
+        run: |
+          set -uo pipefail
+          base=https://hesham-khalaf-lite.surge.sh
+          mkdir -p media/v media/thumbs media/covers
+          : > /tmp/fail.txt
+          get() {
+            if ! curl -fsS --retry 4 --retry-delay 3 -o "$2" "$1"; then
+              echo "FAIL $1" | tee -a /tmp/fail.txt
+            fi
+          }
+          for f in showreel.mp4 showreel.jpg hero_side.jpg hero_wide.jpg timeline.svg; do
+            get "$base/$f" "media/$f"
+          done
+          while read -r id; do
+            [ -z "$id" ] && continue
+            get "$base/v/$id.mp4" "media/v/$id.mp4"
+            get "$base/thumbs/$id.jpg" "media/thumbs/$id.jpg"
+          done < media_ids.txt
+          for k in dental-motion-graphics medical-videos idex-2026 bue-promo; do
+            get "$base/covers/$k.jpg" "media/covers/$k.jpg"
+          done
+          echo "--- counts ---"
+          echo "v=$(ls media/v | wc -l) thumbs=$(ls media/thumbs | wc -l) covers=$(ls media/covers | wc -l)"
+          du -sh media
+          echo "--- empty files ---"
+          find media -type f -size 0 -print
+          echo "--- failures ---"
+          cat /tmp/fail.txt || true
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "hesham-site-helper"
+          git config user.email "hesham-site-helper@users.noreply.github.com"
+          git add media
+          git commit -m "Add portfolio media (videos, thumbs, covers, showreel, hero images) to this repo"
+          git push
+          if [ -s /tmp/fail.txt ]; then echo "some files failed:"; cat /tmp/fail.txt; exit 1; fi
