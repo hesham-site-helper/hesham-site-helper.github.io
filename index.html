@@ -397,7 +397,7 @@ footer .wrap{transition:opacity .6s ease}
 <form class="iqf" id="iqForm" novalidate>
 <div class="iqgrid">
 <div class="iqfld"><label for="iq-name">Full name <i>*</i></label><input id="iq-name" name="name" type="text" autocomplete="name" placeholder="Dr. Ahmed Ali" required><span class="iqerr" id="iq-name-e"></span></div>
-<div class="iqfld"><label for="iq-spec">Specialty / profession <i>*</i></label><input id="iq-spec" name="specialty" type="text" placeholder="Dentist, orthodontist, clinic owner" required><span class="iqerr" id="iq-spec-e"></span></div>
+<div class="iqfld"><label for="iq-spec">Specialty / profession <i>*</i></label><select id="iq-spec" name="specialty" required><option value="" selected disabled>Choose your profession</option><option>Physician</option><option>Dentist</option><option>Physiotherapist</option><option>Pharmacist</option><option>Other</option></select><span class="iqerr" id="iq-spec-e"></span></div>
 <div class="iqfld"><label for="iq-country">Country <i>*</i></label><input id="iq-country" name="country" type="text" autocomplete="country-name" placeholder="Saudi Arabia" required><span class="iqerr" id="iq-country-e"></span></div>
 <div class="iqfld"><label for="iq-wa">WhatsApp number <i>*</i></label><input id="iq-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+966 50 123 4567" required><span class="iqerr" id="iq-wa-e"></span></div>
 <div class="iqfld"><label for="iq-service">Service needed <i>*</i></label><select id="iq-service" name="service" required><option value="" selected disabled>Choose a service</option><option>Medical Video Editing</option><option>Dental Motion Graphics</option><option>2D-3D Animation</option><option>Clinical Case Documentation</option><option>Medical Social Media Content</option><option>AI Video Production</option><option>Other</option></select><span class="iqerr" id="iq-service-e"></span></div>
@@ -849,7 +849,7 @@ window.addEventListener("hashchange",route);route();
 
   var REQUIRED=[
     ["iq-name","Please enter your full name."],
-    ["iq-spec","Please enter your specialty or profession."],
+    ["iq-spec","Please choose your profession."],
     ["iq-country","Please enter your country."],
     ["iq-wa","Please enter your WhatsApp number."],
     ["iq-service","Please choose the service you need."]
