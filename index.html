@@ -980,9 +980,14 @@ window.addEventListener("hashchange",route);route();
     lastMsg=""; textBox.value=""; unlock();
   });
 
-  function hidePanel(){ if(!done.hidden) done.hidden=true; }
-  form.addEventListener("input",hidePanel);
-  form.addEventListener("change",hidePanel);
+  /* typing or choosing clears that field's error straight away */
+  function softClear(ev){
+    var t=ev.target;
+    if(t && t.id) clearErr(t.id);
+    if(!done.hidden) done.hidden=true;
+  }
+  form.addEventListener("input",softClear);
+  form.addEventListener("change",softClear);
 
   openBtn.href="https://wa.me/"+WHATSAPP_NUMBER;
 
