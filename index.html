@@ -317,6 +317,9 @@ footer .wrap{transition:opacity .6s ease}
 
 </style>
 <style id="fit">@media (max-width:820px){.hero:after{display:none!important}.hero{padding-bottom:28px!important}}</style><script data-goatcounter="https://hesham-portfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><style id="iq-style">
+/* floating buttons step aside while the inquiry form is on screen */
+.fab{transition:opacity .32s ease,transform .32s ease}
+.fab.ifaded{opacity:0;transform:translateY(12px);pointer-events:none}
 /* client inquiry form (added by Instinct) */
 #inquiry .iqgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin:0}
 #inquiry .iqfull{grid-column:1/-1}
@@ -399,9 +402,9 @@ footer .wrap{transition:opacity .6s ease}
 <div class="iqfld"><label for="iq-wa">WhatsApp number <i>*</i></label><input id="iq-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+966 50 123 4567" required><span class="iqerr" id="iq-wa-e"></span></div>
 <div class="iqfld"><label for="iq-service">Service needed <i>*</i></label><select id="iq-service" name="service" required><option value="" selected disabled>Choose a service</option><option>Medical Video Editing</option><option>Dental Motion Graphics</option><option>2D-3D Animation</option><option>Clinical Case Documentation</option><option>Medical Social Media Content</option><option>AI Video Production</option><option>Other</option></select><span class="iqerr" id="iq-service-e"></span></div>
 <div class="iqfld"><label for="iq-type">Project type</label><select id="iq-type" name="projectType"><option value="" selected>Choose a project type</option><option>Instagram Reels</option><option>YouTube Video</option><option>Educational Video</option><option>Dental-Medical Animation</option><option>Long-form Video</option><option>Other</option></select></div>
-<div class="iqfld"><label for="iq-budget">Estimated budget</label><select id="iq-budget" name="budget"><option value="" selected>Not sure yet</option><option>Under $50</option><option>$50-$100</option><option>$100-$300</option><option>$300-$500</option><option>$500+</option></select></div>
+<div class="iqfld"><label for="iq-budget">Estimated budget</label><select id="iq-budget" name="budget"><option value="" selected>Not sure yet</option><option>Under $30</option><option>$30-$50</option><option>$50-$100</option><option>$100-$300</option><option>$300-$500</option><option>$500+</option></select></div>
 <div class="iqfld"><label for="iq-links">Reference links</label><input id="iq-links" name="links" type="text" inputmode="url" placeholder="Drive, YouTube or Instagram link"><span class="iqerr" id="iq-links-e"></span></div>
-<div class="iqfld iqfull"><label for="iq-desc">Project description <i>*</i></label><textarea id="iq-desc" name="description" rows="5" placeholder="What is the project, how many videos, and when do you need it?" required></textarea><span class="iqerr" id="iq-desc-e"></span></div>
+<div class="iqfld iqfull"><label for="iq-desc">Project description</label><textarea id="iq-desc" name="description" rows="5" placeholder="What is the project, how many videos, and when do you need it?"></textarea><span class="iqerr" id="iq-desc-e"></span></div>
 </div>
 <div class="iqactions"><button type="submit" class="btn gold" id="iqSend"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.2 21l4.6-1.2A8.8 8.8 0 1 0 12 3.2z"/></svg><span id="iqSendTxt">Send inquiry via WhatsApp</span></button><button type="button" class="iqreset" id="iqReset">Reset form</button></div>
 <p class="iqnote">Nothing is sent automatically. This opens WhatsApp with your message written out, and you press send there.</p>
@@ -416,7 +419,7 @@ footer .wrap{transition:opacity .6s ease}
 <section id="contact"><div class="wrap"><h2>Let's work together</h2><p class="sub">Doctors, clinics and medical agencies: message me with your idea.</p>
 <a class="btn" style="margin-top:0" href="https://wa.me/201550702060" target="_blank" rel="noopener">WhatsApp</a><a class="btn ig" style="margin-top:0" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a></div></section>
 <footer><div class="wrap">&copy; Hesham Khalaf</div></footer>
-<div class="fab"><a class="ig2" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a><a class="wa" href="https://wa.me/201550702060" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="fab"><a class="ig2" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a><a class="wa" href="#inquiry">WhatsApp</a></div>
 <div class="cvmodal" id="cvmodal" aria-hidden="true">
 <div class="cvbox" role="dialog" aria-modal="true" aria-label="Hesham Khalaf CV">
 <div class="cvbar"><b>Hesham Khalaf &mdash; CV</b><div class="cvacts"><a href="#" download="Hesham_Khalaf_CV.pdf">Download PDF</a><button type="button" class="cvx" aria-label="Close" onclick="closeCV()">&#10005;</button></div></div>
@@ -849,8 +852,7 @@ window.addEventListener("hashchange",route);route();
     ["iq-spec","Please enter your specialty or profession."],
     ["iq-country","Please enter your country."],
     ["iq-wa","Please enter your WhatsApp number."],
-    ["iq-service","Please choose the service you need."],
-    ["iq-desc","Please describe the project in a sentence or two."]
+    ["iq-service","Please choose the service you need."]
   ];
 
   function el(id){ return document.getElementById(id); }
@@ -907,7 +909,7 @@ window.addEventListener("hashchange",route);route();
     lines.push("Estimated Budget: "+(val("iq-budget")||"Not specified"));
     lines.push("");
     lines.push("*Project Description*");
-    lines.push(val("iq-desc"));
+    lines.push(val("iq-desc")||"Not specified");
     if(links){ lines.push(""); lines.push("*Reference Links*"); lines.push(links); }
     lines.push("");
     lines.push("Looking forward to discussing this project with you.");
@@ -983,6 +985,40 @@ window.addEventListener("hashchange",route);route();
   form.addEventListener("change",hidePanel);
 
   openBtn.href="https://wa.me/"+WHATSAPP_NUMBER;
+
+  /* floating WhatsApp button: lead to the form instead of an empty chat */
+  var fabWa=document.querySelector(".fab a.wa");
+  if(fabWa){
+    fabWa.setAttribute("href","#inquiry");
+    fabWa.removeAttribute("target");
+    fabWa.removeAttribute("rel");
+    fabWa.addEventListener("click",function(ev){
+      ev.preventDefault();
+      var sec=document.getElementById("inquiry");
+      if(!sec) return;
+      try{ sec.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ sec.scrollIntoView(); }
+      setTimeout(function(){
+        var first=el("iq-name");
+        if(!first) return;
+        try{ first.focus({preventScroll:true}); }catch(e){ first.focus(); }
+      },430);
+      if(history.replaceState){ try{ history.replaceState(null,"","#inquiry"); }catch(e){} }
+    });
+  }
+
+  /* fade the floating buttons while the inquiry form is on screen */
+  var fab=document.querySelector(".fab"), isec=document.getElementById("inquiry");
+  if(fab && isec){
+    var fabUpdate=function(){
+      var r=isec.getBoundingClientRect();
+      var vh=window.innerHeight||document.documentElement.clientHeight||0;
+      var seen=Math.min(r.bottom,vh)-Math.max(r.top,0);
+      fab.classList.toggle("ifaded",seen>120);
+    };
+    window.addEventListener("scroll",fabUpdate,{passive:true});
+    window.addEventListener("resize",fabUpdate);
+    fabUpdate();
+  }
 })();
 
 </script>
