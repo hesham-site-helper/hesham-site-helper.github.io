@@ -411,13 +411,13 @@ footer .wrap{transition:opacity .6s ease}
 <div class="iqdone" id="iqDone" hidden aria-live="polite">
 <b id="iqDoneTitle">WhatsApp is opening with your message ready</b>
 <p id="iqDoneText">Nothing has been sent yet. Check the message in WhatsApp and press send to reach me.</p>
-<div class="iqrow"><a class="iqmini iqmini-gold" id="iqOpen" href="https://wa.me/" target="_blank" rel="noopener">Open WhatsApp</a><button type="button" class="iqmini" id="iqCopy">Copy message</button><button type="button" class="iqmini" id="iqEdit">Back to the form</button></div>
+<div class="iqrow"><a class="iqmini iqmini-gold" id="iqOpen" href="#inquiry" target="_blank" rel="noopener">Open WhatsApp</a><button type="button" class="iqmini" id="iqCopy">Copy message</button><button type="button" class="iqmini" id="iqEdit">Back to the form</button></div>
 <details class="iqfall"><summary>Show the message text</summary><textarea id="iqText" readonly rows="10" aria-label="Your inquiry message"></textarea></details>
 </div>
 </div></section>
 
 <section id="contact"><div class="wrap"><h2>Let's work together</h2><p class="sub">Doctors, clinics and medical agencies: message me with your idea.</p>
-<a class="btn" style="margin-top:0" href="https://wa.me/201550702060" target="_blank" rel="noopener">WhatsApp</a><a class="btn ig" style="margin-top:0" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a></div></section>
+<a class="btn gold iq-go" style="margin-top:0" href="#inquiry" data-ic="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12c0 4.1-3.8 7.4-8.5 7.4-1 0-2-.2-2.9-.5L4 20.5l1.5-3.7A7 7 0 0 1 3.5 12C3.5 7.9 7.3 4.6 12 4.6s8.5 3.3 8.5 7.4z"/></svg>Start Project</a><a class="btn iq-go" style="margin-top:0" href="#inquiry" data-ic="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.2 21l4.6-1.2A8.8 8.8 0 1 0 12 3.2z"/><path d="M8.7 8.6c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.6.5l.7 1.6c.1.2 0 .4-.1.6l-.5.5c-.1.2-.2.3 0 .6.3.5.9 1.2 1.6 1.6.6.4.9.4 1.1.3l.5-.5c.2-.2.4-.2.6-.1l1.5.8c.2.1.4.3.4.5 0 .6-.4 1.4-1 1.7-.5.3-1.3.4-2.6-.1-1.6-.6-3.1-2-3.9-3.3-.5-.9-.6-1.6-.5-2.2z"/></svg>WhatsApp</a><a class="btn ig" style="margin-top:0" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener" data-ic="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a></div></section>
 <footer><div class="wrap">&copy; Hesham Khalaf</div></footer>
 <div class="fab"><a class="ig2" href="https://www.instagram.com/hesham_khalaf_1" target="_blank" rel="noopener">Instagram</a><a class="wa" href="#inquiry">WhatsApp</a></div>
 <div class="cvmodal" id="cvmodal" aria-hidden="true">
@@ -989,27 +989,29 @@ window.addEventListener("hashchange",route);route();
   form.addEventListener("input",softClear);
   form.addEventListener("change",softClear);
 
-  openBtn.href="https://wa.me/"+WHATSAPP_NUMBER;
 
-  /* floating WhatsApp button: lead to the form instead of an empty chat */
+  /* every WhatsApp entry point leads to the form, never to an empty chat */
+  function goToForm(ev){
+    if(ev) ev.preventDefault();
+    var sec=document.getElementById("inquiry");
+    if(!sec) return;
+    try{ sec.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ sec.scrollIntoView(); }
+    setTimeout(function(){
+      var first=el("iq-name");
+      if(!first) return;
+      try{ first.focus({preventScroll:true}); }catch(e){ first.focus(); }
+    },430);
+    if(history.replaceState){ try{ history.replaceState(null,"","#inquiry"); }catch(e){} }
+  }
   var fabWa=document.querySelector(".fab a.wa");
   if(fabWa){
     fabWa.setAttribute("href","#inquiry");
     fabWa.removeAttribute("target");
     fabWa.removeAttribute("rel");
-    fabWa.addEventListener("click",function(ev){
-      ev.preventDefault();
-      var sec=document.getElementById("inquiry");
-      if(!sec) return;
-      try{ sec.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ sec.scrollIntoView(); }
-      setTimeout(function(){
-        var first=el("iq-name");
-        if(!first) return;
-        try{ first.focus({preventScroll:true}); }catch(e){ first.focus(); }
-      },430);
-      if(history.replaceState){ try{ history.replaceState(null,"","#inquiry"); }catch(e){} }
-    });
+    fabWa.addEventListener("click",goToForm);
   }
+  var goLinks=document.querySelectorAll(".iq-go");
+  for(var gi=0;gi<goLinks.length;gi++){ goLinks[gi].addEventListener("click",goToForm); }
 
   /* fade the floating buttons while the inquiry form is on screen */
   var fab=document.querySelector(".fab"), isec=document.getElementById("inquiry");
