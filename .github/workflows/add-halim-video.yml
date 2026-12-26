@@ -1,0 +1,70 @@
+name: add-halim-video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the original from Drive
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/src.mp4 'https://drive.usercontent.google.com/download?id=1eek1yrZ8qKaMMrPPdR59D8pcwPQ2nwvO&export=download&confirm=t'
+          ls -l /tmp/src.mp4
+          ffprobe -v error -show_entries format=duration,bit_rate -show_entries stream=width,height,r_frame_rate,codec_type -of default=noprint_wrappers=1 /tmp/src.mp4
+
+      - name: Encode at source resolution and frame rate
+        run: |
+          set -euo pipefail
+          mkdir -p media/v media/thumbs
+          ID=7ea1a5e2d751
+          enc() {
+            ffmpeg -hide_banner -loglevel warning -i /tmp/src.mp4 \
+              -c:v libx264 -preset slow -crf 20 -maxrate "$1" -bufsize "$2" \
+              -profile:v high -level 5.1 -pix_fmt yuv420p \
+              -c:a copy -movflags +faststart \
+              "media/v/$ID.mp4" -y
+          }
+          enc 6500k 13000k
+          sz=$(stat -c%s "media/v/$ID.mp4")
+          echo "encoded bytes: $sz"
+          if [ "$sz" -gt 95000000 ]; then
+            echo "over the safe size, re-encoding at 5200k"
+            enc 5200k 10400k
+            sz=$(stat -c%s "media/v/$ID.mp4")
+            echo "encoded bytes after cap: $sz"
+          fi
+          ffmpeg -hide_banner -loglevel warning -ss 2 -i "media/v/$ID.mp4" -frames:v 1 -vf scale=540:-1 -q:v 4 "media/thumbs/$ID.jpg" -y
+          ls -l "media/v/$ID.mp4" "media/thumbs/$ID.jpg"
+          ffprobe -v error -show_entries format=duration,bit_rate -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "media/v/$ID.mp4"
+
+      - name: Add it to the Medical Videos folder
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          p = 'index.html'
+          h = open(p, encoding='utf-8').read()
+          anchor = '"id": "880cf7fdaa3e"}]'
+          assert h.count(anchor) == 1, 'anchor not found exactly once'
+          new = '"id": "880cf7fdaa3e"}, {"t": "Dr. Ahmed Halim", "id": "7ea1a5e2d751"}]'
+          h = h.replace(anchor, new, 1)
+          assert h.count('"id": "7ea1a5e2d751"') == 1, 'insert failed'
+          open(p, 'w', encoding='utf-8').write(h)
+          print('index.html updated')
+          PY
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "hesham-site-helper"
+          git config user.email "hesham-site-helper@users.noreply.github.com"
+          git add media/v/7ea1a5e2d751.mp4 media/thumbs/7ea1a5e2d751.jpg index.html
+          git commit -m "Add Dr Ahmed Halim video to Medical Videos"
+          git push
