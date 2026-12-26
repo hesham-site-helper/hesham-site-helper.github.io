@@ -38,9 +38,8 @@ jobs:
             -c:v libx264 -preset slow -crf 20 -profile:v high -pix_fmt yuv420p \
             -c:a copy -movflags +faststart \
             "media/v/$ID.mp4" -y
-          ffmpeg -hide_banner -loglevel warning -ss 2 -i "media/v/$ID.mp4" -frames:v 1 -vf scale=540:-1 -q:v 4 "media/thumbs/$ID.jpg" -y
+          ffmpeg -hide_banner -loglevel warning -ss 2 -i "media/v/$ID.mp4" -frames:v 1 -update 1 -vf scale=540:-1 -q:v 4 "media/thumbs/$ID.jpg" -y
           ls -l "media/v/$ID.mp4" "media/thumbs/$ID.jpg"
-          ffmpeg -hide_banner -i "media/v/$ID.mp4" 2>&1 | grep -E 'Duration|Stream'
 
       - name: Add it to the Medical Videos folder
         run: |
